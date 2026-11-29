@@ -90,9 +90,11 @@ async def _generate(contents, schema: type[T], temperature: float) -> tuple[T, s
                     await asyncio.sleep(1.5)  # 429 / 5xx: brief backoff then retry
                     continue
                 break
+    
     if isinstance(last_error, genai_errors.APIError) and getattr(last_error, "code", None) == 429:
         raise RateLimitedError("Gemini quota or rate limit reached. Please wait a moment and try again.")
-        error_type = type(last_error).__name__ if last_error else "unknown"
+
+    error_type = type(last_error).__name__ if last_error else "unknown"
     error_message = str(last_error)[:500] if last_error else "No error details available"
     error_code = getattr(last_error, "code", "unknown") if last_error else "unknown"
 
