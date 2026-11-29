@@ -92,9 +92,16 @@ async def _generate(contents, schema: type[T], temperature: float) -> tuple[T, s
                 break
     if isinstance(last_error, genai_errors.APIError) and getattr(last_error, "code", None) == 429:
         raise RateLimitedError("Gemini quota or rate limit reached. Please wait a moment and try again.")
+        error_type = type(last_error).__name__ if last_error else "unknown"
+    error_message = str(last_error)[:500] if last_error else "No error details available"
+    error_code = getattr(last_error, "code", "unknown") if last_error else "unknown"
+
     raise UpstreamError(
-        "The AI service could not produce a valid answer right now. "
-        f"Models tried: {', '.join(_models())}. Details: {last_error.__class__.__name__ if last_error else 'unknown'}."
+        "The AI service could not produce a valid answer. "
+        f"Models tried: {', '.join(_models())}. "
+        f"Error type: {error_type}. "
+        f"Error code: {error_code}. "
+        f"Details: {error_message}"
     )
 
 
